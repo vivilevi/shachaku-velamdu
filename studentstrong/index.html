@@ -55,6 +55,14 @@ button[disabled]{opacity:.45;cursor:default}
 .reveal{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .reveal h2{color:var(--bg)}
 .consent p{margin:0 0 10px}
+.ear{max-width:300px;margin:4px auto 6px;color:var(--ink)}.ear svg{display:block;width:100%;height:auto;direction:ltr}
+.ear svg text{stroke:none}
+.prep{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:p}
+.prep li{counter-increment:p}
+.prep label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer}
+.prep input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--em)}
+.prep label:has(input:checked){border-color:var(--em)}
+.prep label:has(input:checked) span{opacity:.6}
 .rank{text-align:center;background:var(--pink);border-color:var(--pink);color:var(--pinkink)}
 .rank+.card{margin-top:14px}
 .medal{font-size:64px;line-height:1}
@@ -302,10 +310,22 @@ function pubMe(){pub(BASE()+'/s/'+me.id,{name:me.name,no:me.no,consent:me.consen
 const left=()=>endsAt?(endsAt-Date.now())/1000:0;
 let lastView='';
 
+function earSvg(){return `<svg viewBox="0 0 310 230" role="img" aria-label="ציור אוזן: המדבקה על הטרגוס, הבליטה שלפני פתח האוזן">
+  <path d="M182 12 C190 80 192 150 178 222" fill="none" stroke="currentColor" stroke-width="2" opacity=".25"/>
+  <path d="M128 18 C66 6 30 54 34 112 C37 164 66 192 86 214 C98 228 122 226 124 208 C126 192 110 186 114 164 C118 150 132 150 140 140 C150 128 154 100 150 78 C146 46 144 24 128 18 Z" fill="#f4c9a8" stroke="#8a5a3c" stroke-width="3"/>
+  <path d="M120 44 C84 36 60 66 63 108 C66 142 84 158 96 176" fill="none" stroke="#8a5a3c" stroke-width="3" opacity=".7"/>
+  <ellipse cx="114" cy="122" rx="22" ry="27" fill="#e2a67f"/>
+  <ellipse cx="121" cy="124" rx="7" ry="10" fill="#5a3422"/>
+  <path d="M133 104 C152 106 154 140 135 146 C142 134 142 116 133 104 Z" fill="#f7d6bd" stroke="#8a5a3c" stroke-width="3"/>
+  <circle cx="144" cy="125" r="9" fill="#ff4f86" stroke="#fff" stroke-width="3"/>
+  <path d="M156 125 L196 125" stroke="currentColor" stroke-width="2"/>
+  <text x="202" y="122" font-size="18" font-weight="700" fill="currentColor" text-anchor="start">טרגוס</text>
+  <text x="202" y="142" font-size="14" fill="currentColor" text-anchor="start" opacity=".75">כאן המדבקה</text>
+</svg>`}
 function band(){const c=colorOf(me.color);return `<div class="band"><div class="no">נבדק/ת ${esc(me.no)}${c?` · <span class="dot" style="background:${c.hex}"></span>מדבקה ${c.name}`:''}</div><div class="nm">${esc(me.name)}</div></div>`}
 function numScreen(field,title){
   if(draft===null)draft=0;
-  return `${band()}<div class="card"><h2>${title}</h2><p class="muted">כמה דגנים העברת לכוס?</p>
+  return `${band()}<div class="card"><h2>${title}</h2><p class="muted">כמה דגנים העברת לקערה הריקה?</p>
   <div class="num"><button class="pink" data-n="-1" aria-label="פחות">−</button><input id="n" type="number" inputmode="numeric" min="0" max="300" value="${draft}"><button class="pink" data-n="1" aria-label="יותר">+</button></div>
   <button id="send" style="width:100%">שליחה</button></div>`;
 }
@@ -334,9 +354,16 @@ function renderPhone(force){
     <div class="row" style="margin-top:14px"><button id="yes">אני מסכים/ה</button><button class="ghost" id="no">רק לצפות</button></div></div>`;
   if(v==='watch')h=`<div class="card"><h2>את/ה במעמד צופה</h2><p class="muted">אפשר להצטרף בכל רגע.</p><button id="join" style="width:100%">בעצם אני רוצה להשתתף</button></div>`;
   if(v==='setup')h=`${band()}<div class="card"><button class="ghost" id="reroll" style="width:100%">🎲 תגרילו לי שם אחר</button></div>
-    <div class="card"><h2>איזה צבע מדבקה קיבלת?</h2><p class="muted">הדביקו אותה על הטרגוס, הבליטה הקטנה שמול תעלת האוזן.</p>
+    <div class="card"><h2>איזה צבע מדבקה קיבלת?</h2><p class="muted">הדביקו אותה על הטרגוס, הבליטה הקטנה שמכסה את פתח האוזן מקדימה.</p><div class="ear">${earSvg()}</div>
     <div class="row">${COLORS.map(c=>`<button class="colorbtn" data-c="${c.id}" style="background:${c.hex}">${c.name}</button>`).join('')}</div></div>`;
-  if(v==='lobby')h=`${band()}<div class="card"><h2>נרשמת לניסוי</h2><p class="muted">המדבקה על הטרגוס? הכינו קשית, קערת דגני בוקר וכוס ריקה. מחכים להוראה מהמסך.</p></div>`;
+  if(v==='lobby')h=`${band()}<div class="card"><h2>מתכוננים לניסוי</h2>
+    <div class="ear">${earSvg()}</div>
+    <ol class="prep">
+      <li><label><input type="checkbox"><span><b>מדבקה על הטרגוס</b>, הבליטה הקטנה שמכסה את פתח האוזן מקדימה (בציור)</span></label></li>
+      <li><label><input type="checkbox"><span><b>שתי קערות:</b> שופכים את הדגנים לאחת, והשנייה נשארת ריקה לידה</span></label></li>
+      <li><label><input type="checkbox"><span><b>קשית</b> מוציאים מהעטיפה, ולא מתחילים!</span></label></li>
+    </ol>
+    <p class="muted" style="margin:10px 0 0">כשהכול מוכן, מחכים לטיימר על המסך.</p></div>`;
   if(v==='clock'){const lab={t1:'מבחן לפני: מעבירים דגנים!',prac:'תרגול חופשי',t2:'מבחן אחרי: מעבירים דגנים!'}[st.step]||'';
     h=`${band()}<div class="card"><div class="lab">${lab}</div><div class="big" id="clk">${mmss(left())}</div><p class="muted" style="text-align:center;margin:0">אל תספרו עכשיו, תעבירו!</p></div>`}
   if(v==='in1')h=numScreen('before','מבחן לפני');
