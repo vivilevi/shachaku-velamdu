@@ -55,6 +55,11 @@ button[disabled]{opacity:.45;cursor:default}
 .reveal{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .reveal h2{color:var(--bg)}
 .consent p{margin:0 0 10px}
+.rank{text-align:center;background:var(--pink);border-color:var(--pink);color:var(--pinkink)}
+.rank+.card{margin-top:14px}
+.medal{font-size:64px;line-height:1}
+.place{font:clamp(56px,18vw,88px)/1 "Secular One",Rubik,sans-serif;margin:6px 0}
+#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 .small{font-size:13px}
 /* host */
 .host{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:24px;align-items:start}
@@ -109,7 +114,7 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:Rubik,
 /* ===== הגדרות שאפשר לשנות ===== */
 const COLORS=[{id:'a',name:'ירוקה',hex:'#00a86b'},{id:'b',name:'ורודה',hex:'#ff4f86'}];
 const DUR={t1:30,prac:120,t2:30};
-const NAMES=['טרגוס עליז','יונק מקצועי','צ׳יריוס הגדול','בקבוק אופטימי','קשית זריזה','ואגוס נרגש','פטמה איטית','בולע סדרתי','אוזן קשבת','נוירון ער','סינפסה חמודה','פלסטיק פנטסטי','גרעין בסיס','שאיבה עוצמתית','קשית קסומה','מוצץ מתוחכם','דגנון גיבור','לולאה סגורה','אצטילכולין שמח','לחי מנופחת','מדבקה מסתורית','שפתיים אמיצות','הפלא מהפגייה','סף תחושה','חומר לבן','נבדק אגדי','מיאלין מבריק','גירוי מדומה','שואב אבק','ינקן על'];
+const NAMES=["טרגוס עליז", "יונק מקצועי", "דגן הענק", "בקבוק אופטימי", "קשית זריזה", "ואגוס נרגש", "פטמה איטית", "בולע סדרתי", "אוזן קשבת", "נוירון ער", "סינפסה חמודה", "פלסטיק פנטסטי", "גרעין בסיס", "שאיבה עוצמתית", "קשית קסומה", "מוצץ מתוחכם", "דגנון גיבור", "לולאה סגורה", "אצטילכולין שמח", "לחי מנופחת", "מדבקה מסתורית", "שפתיים אמיצות", "הפלא מהפגייה", "סף תחושה", "חומר לבן", "נבדק אגדי", "מיאלין מבריק", "גירוי מדומה", "שואב אבק", "ינקן על", "דנדריט מסתעף", "אקסון מהיר", "גזע מוח רגוע", "תלמוס תוסס", "מוח קטן גדול", "נוראדרנלין נלהב", "פלסבו מקצוען", "קבוצת ביקורת", "ערך p גבולי", "מדגם קטן", "פיילוט נועז", "גסטרוסטומיה? לא היום", "בקבוק חצי מלא", "יניקה בלולאה", "בליעה מתואמת", "נשימה בין לבין", "דגן בורח", "קשית מכופפת", "אלקטרודה אלמונית", "מרפאה בעיסוק בהתהוות", "מוח גמיש", "פלסטיות על אש קטנה", "הטרגוס האחרון", "שבלול שאפתן", "צימוד מושלם", "נוירון נודד", "תינוק בגוף מבוגר", "מצוצי הלילה", "גיבור הקערה", "סינפסה מתחזקת", "נבדק כפול סמיות", "שיפור מובהק", "תרגול עושה מאסטר", "פתיתון אמיץ", "מדבקה בלי כוחות"];
 const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
 /* ============================== */
 
@@ -141,7 +146,7 @@ function connect(){
   const guard=setTimeout(()=>{if(!ok&&isHost&&BROKERS.length>1){client.end(true);bi=(bi+1)%BROKERS.length;syncUrl();connect();renderHost()}},10000);
   client.on('connect',()=>{ok=true;clearTimeout(guard);online=true;setNet();
     if(isHost){client.subscribe(BASE()+'/s/+',{qos:1});pubState()}
-    else{client.subscribe(BASE()+'/state',{qos:1});if(me.consent!==null)pubMe()}});
+    else{client.subscribe(BASE()+'/state',{qos:1});client.subscribe(BASE()+'/s/+',{qos:1});if(me.consent!==null)pubMe()}});
   client.on('close',()=>{online=false;setNet()});
   client.on('offline',()=>{online=false;setNet()});
   client.on('message',onMsg);
@@ -155,13 +160,13 @@ const subjects={};
 
 function onMsg(topic,buf,packet){
   const txt=buf.toString();
-  if(isHost){
+  if(topic.indexOf('/s/')>-1){
     const id=topic.split('/').pop();
-    if(!txt){delete subjects[id];return renderHost()}
-    let d;try{d=JSON.parse(txt)}catch(e){return}
-    subjects[id]={name:String(d.name||'נבדק').slice(0,40),no:String(d.no||'').slice(0,3),consent:d.consent===true,color:colorOf(d.color)?d.color:null,before:clampN(d.before),after:clampN(d.after)};
-    renderHost();
-  }else{
+    if(!txt)delete subjects[id];
+    else{let d;try{d=JSON.parse(txt)}catch(e){return}
+      subjects[id]={name:String(d.name||'נבדק').slice(0,40),no:String(d.no||'').slice(0,3),consent:d.consent===true,color:colorOf(d.color)?d.color:null,before:clampN(d.before),after:clampN(d.after)}}
+    if(isHost)renderHost();else onOthers();
+  }else if(!isHost){
     let d;try{d=JSON.parse(txt)}catch(e){return}
     if(!d||typeof d.step!=='string')return;
     st=d;
@@ -180,7 +185,7 @@ const STEPS=[
 let resetArm=false;
 function setStep(k){
   hs={step:k,startedAt:Date.now(),dur:DUR[k]||0};
-  store.set('ss_host_'+room,hs);pubState();renderHost();
+  store.set('ss_host_'+room,hs);pubState();renderHost();if(k==='reveal')confetti();
 }
 function pubState(){pub(BASE()+'/state',{...hs,sentAt:Date.now()})}
 function hostLeft(){return hs.dur?(hs.startedAt+hs.dur*1000-Date.now())/1000:0}
@@ -235,9 +240,12 @@ function tickHost(){
   const L=hostLeft(),s=hs.step;
   const names={lobby:'מחכים לנבדקים',t1:'מבחן לפני: מעבירים דגנים!',prac:'תרגול חופשי',t2:'מבחן אחרי: מעבירים דגנים!',reveal:'תוצאות הניסוי'};
   if(hs.dur&&L>0){lab.textContent=names[s];clk.textContent=mmss(L);clk.classList.toggle('urgent',L<=5)}
-  else{lab.textContent=s==='t1'||s==='t2'?'נגמר הזמן! מקלידים תוצאה':s==='prac'?'נגמר התרגול':names[s];clk.textContent=s==='lobby'?String(Object.values(subjects).filter(x=>x.consent).length):s==='reveal'?'?':'0:00';clk.classList.remove('urgent')}
+  else{lab.textContent=s==='t1'||s==='t2'?'נגמר הזמן! מקלידים תוצאה':s==='prac'?'נגמר התרגול':names[s];clk.textContent=s==='lobby'?String(Object.values(subjects).filter(x=>x.consent).length):s==='reveal'?avgGain():'0:00';clk.classList.remove('urgent')}
+  if(s==='lobby'&&!(hs.dur&&L>0))lab.textContent='נבדקים שנרשמו';
+  if(s==='reveal')lab.textContent='שיפור ממוצע בכיתה, בלי שום גירוי';
 }
 
+function avgGain(){const a=Object.values(subjects).filter(s=>s.consent&&s.before!==null&&s.after!==null).map(s=>s.after-s.before);if(!a.length)return '–';const m=a.reduce((p,q)=>p+q,0)/a.length;return '\u2066'+(m>=0?'+':'')+m.toFixed(1)+'\u2069'}
 function drawChart(el,list){
   const W=el.clientWidth,H=el.clientHeight;if(!W)return;
   const ink=getComputedStyle(document.body).color;
@@ -268,8 +276,26 @@ function drawChart(el,list){
 
 /* ================= PHONE ================= */
 const KEY='ss_me_'+room;
-function newName(){return {name:NAMES[Math.floor(Math.random()*NAMES.length)],no:String(Math.floor(Math.random()*90)+10)}}
-let me=store.get(KEY)||{id:rnd(10),consent:null,color:null,before:null,after:null,...newName()};
+function newName(){
+  const others=Object.entries(subjects).filter(([id])=>!me||id!==me.id).map(([,v])=>v);
+  const tn=new Set(others.map(o=>o.name)),tno=new Set(others.map(o=>o.no));
+  let pool=NAMES.filter(n=>!tn.has(n)&&(!me||n!==me.name));if(!pool.length)pool=NAMES;
+  let no;for(let i=0;i<200;i++){no=String(Math.floor(Math.random()*90)+10);if(!tno.has(no))break}
+  return {name:pool[Math.floor(Math.random()*pool.length)],no};
+}
+function clash(){return Object.entries(subjects).some(([id,v])=>id!==me.id&&(v.name===me.name||v.no===me.no))}
+function onOthers(){
+  if(me.consent!==true&&clash()){Object.assign(me,newName());store.set(KEY,me);renderPhone(true);return}
+  if(lastView==='setup'&&clash()){Object.assign(me,newName());save();renderPhone(true);return}
+  if(lastView==='reveal')renderPhone(true);
+}
+function myRank(){
+  const L=Object.entries(subjects).filter(([id,v])=>v.consent&&v.before!==null&&v.after!==null&&id!==me.id).map(([,v])=>v.after-v.before);
+  if(me.before===null||me.after===null)return null;
+  const d=me.after-me.before;L.push(d);
+  return {rank:1+L.filter(x=>x>d).length,total:L.length};
+}
+let me=null;me=store.get(KEY)||{id:rnd(10),consent:null,color:null,before:null,after:null,...newName()};
 let draft=null;
 function save(){store.set(KEY,me);pubMe()}
 function pubMe(){pub(BASE()+'/s/'+me.id,{name:me.name,no:me.no,consent:me.consent===true,color:me.color,before:me.before,after:me.after})}
@@ -304,13 +330,13 @@ function renderPhone(force){
   if(v==='consent')h=`<div class="card consent"><h2>טופס הסכמה מדעת</h2>
     <p>אני מסכים/ה להשתתף בניסוי StudentStrong בלמידה אוראלית־מוטורית.</p>
     <p>ידוע לי שהמדבקה שקיבלתי עשויה להיות <b>פעילה</b> או <b>מדומה</b>, ושאיני יודע/ת איזו מהן.</p>
-    <p>ההשתתפות אנונימית: על המסך יופיע רק שם נבדק מוגרל. אפשר לפרוש בכל רגע, ולאכול את הצ׳יריוס.</p>
+    <p>ההשתתפות אנונימית: על המסך יופיע רק שם נבדק מוגרל. אפשר לפרוש בכל רגע, ולאכול את דגני הבוקר.</p>
     <div class="row" style="margin-top:14px"><button id="yes">אני מסכים/ה</button><button class="ghost" id="no">רק לצפות</button></div></div>`;
   if(v==='watch')h=`<div class="card"><h2>את/ה במעמד צופה</h2><p class="muted">אפשר להצטרף בכל רגע.</p><button id="join" style="width:100%">בעצם אני רוצה להשתתף</button></div>`;
   if(v==='setup')h=`${band()}<div class="card"><button class="ghost" id="reroll" style="width:100%">🎲 תגרילו לי שם אחר</button></div>
     <div class="card"><h2>איזה צבע מדבקה קיבלת?</h2><p class="muted">הדביקו אותה על הטרגוס, הבליטה הקטנה שמול תעלת האוזן.</p>
     <div class="row">${COLORS.map(c=>`<button class="colorbtn" data-c="${c.id}" style="background:${c.hex}">${c.name}</button>`).join('')}</div></div>`;
-  if(v==='lobby')h=`${band()}<div class="card"><h2>נרשמת לניסוי</h2><p class="muted">המדבקה על הטרגוס? הכינו קשית, קערת צ׳יריוס וכוס ריקה. מחכים להוראה מהמסך.</p></div>`;
+  if(v==='lobby')h=`${band()}<div class="card"><h2>נרשמת לניסוי</h2><p class="muted">המדבקה על הטרגוס? הכינו קשית, קערת דגני בוקר וכוס ריקה. מחכים להוראה מהמסך.</p></div>`;
   if(v==='clock'){const lab={t1:'מבחן לפני: מעבירים דגנים!',prac:'תרגול חופשי',t2:'מבחן אחרי: מעבירים דגנים!'}[st.step]||'';
     h=`${band()}<div class="card"><div class="lab">${lab}</div><div class="big" id="clk">${mmss(left())}</div><p class="muted" style="text-align:center;margin:0">אל תספרו עכשיו, תעבירו!</p></div>`}
   if(v==='in1')h=numScreen('before','מבחן לפני');
@@ -318,10 +344,12 @@ function renderPhone(force){
   if(v==='wait')h=`${band()}<div class="card"><div class="ok">✓</div><h2 style="text-align:center">התוצאה נקלטה</h2><p class="muted" style="text-align:center">לפני: ${me.before}. מחכים לשלב הבא.</p></div>`;
   if(v==='thanks')h=`${band()}<div class="card"><div class="ok">✓</div><h2 style="text-align:center">תודה, נבדק/ת ${esc(me.no)}!</h2><p class="muted" style="text-align:center">לפני ${me.before ?? '–'} · אחרי ${me.after ?? '–'}. הסתכלו על המסך.</p></div>`;
   if(v==='reveal'){const d=me.before!==null&&me.after!==null?me.after-me.before:null;
-    h=`${band()}<div class="card reveal"><h2>כל המדבקות היו מדומות!</h2><p>${d===null?'':d>0?`השתפרת ב־${d} דגנים, בלי שום גירוי.`:d===0?'נשארת יציב/ה, בלי שום גירוי.':'הירידה הזו? כנראה עייפות. גם זה מידע!'}</p><p>אז מה גרם לשיפור?</p></div>`}
+    const r=myRank(),medal=r?['🥇','🥈','🥉'][r.rank-1]||'':'';
+    h=`${band()}${r?`<div class="card rank"><div class="medal">${medal||'🎉'}</div><div class="place">מקום ${r.rank}</div><div class="muted">מתוך ${r.total} נבדקים · שיפור של \u2066${d>0?'+':''}${d}\u2069</div></div>`:''}<div class="card reveal"><h2>כל המדבקות היו מדומות!</h2><p>${d===null?'':d>0?`השתפרת ב־${d} דגנים, בלי שום גירוי.`:d===0?'נשארת יציב/ה, בלי שום גירוי.':'הירידה הזו? כנראה עייפות. גם זה מידע!'}</p><p>אז מה גרם לשיפור?</p></div>`}
   app.innerHTML=`<div class="phone">${h}</div>`;
+  if(v==='reveal'&&!window.__boom){window.__boom=1;confetti()}
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
-  on('yes',()=>{me.consent=true;save();renderPhone(true)});
+  on('yes',()=>{if(clash())Object.assign(me,newName());me.consent=true;save();renderPhone(true)});
   on('no',()=>{me.consent=false;save();renderPhone(true)});
   on('join',()=>{me.consent=true;save();renderPhone(true)});
   on('reroll',()=>{Object.assign(me,newName());save();renderPhone(true)});
@@ -335,6 +363,19 @@ function tickPhone(){
   const v=view();
   if(v!==lastView)return renderPhone();
   if(v==='clock'){const c=$('#clk'),L=left();if(c){c.textContent=mmss(L);c.classList.toggle('urgent',L<=5)}}
+}
+
+/* ---------- confetti ---------- */
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  let c=document.getElementById('cf');if(!c){c=document.createElement('canvas');c.id='cf';document.body.appendChild(c)}
+  const x=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.scale(dpr,dpr);
+  const cols=['#00a86b','#ff4f86','#ffd23f','#3fd69b','#ffd6e0','#0b0f0d'];
+  const P=Array.from({length:180},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*16-4,w:6+Math.random()*7,h:4+Math.random()*5,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.floor(Math.random()*cols.length)]}));
+  const t0=performance.now();
+  (function f(t){x.clearRect(0,0,W,H);
+    P.forEach(p=>{p.vy+=.45;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
+    if(t-t0<4500)requestAnimationFrame(f);else c.remove()})(t0);
 }
 
 /* ---------- start ---------- */
