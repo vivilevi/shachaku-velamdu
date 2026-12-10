@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>StudentStrong</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Secular+One&display=swap">
+<style>
+/* VOICE occasion inside work: a playful mock clinical trial for a graduate class
+   IDEA a pharmacy box / trial wristband: StudentStrong, a parody of BabyStrong
+   PICTURE projector: one giant countdown and a live before/after slope chart per sticker colour; phone: a wristband card
+   COLOUR white ground, emerald, pale pink, black; night #04140d
+   TYPE Secular One display + Rubik text
+   LAYOUT projector: controls column at the start, timer + chart filling the rest; phone: one card, one action */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0f0d,#eef7f2);--mute:light-dark(#4a5550,#9fb5aa);--em:#00a86b;--emd:light-dark(#007a4e,#3fd69b);--pink:light-dark(#ffd6e0,#4a2430);--pinkink:light-dark(#b0244f,#ff9bb5);--line:light-dark(#dfe6e2,#1e3a2d);--card:light-dark(#f4faf7,#0a2219);--ca:#00a86b;--cb:#ff4f86}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100svh}
+h1,h2,.disp{font-family:"Secular One",Rubik,sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 18px;background:var(--em);color:#fff;font-weight:700}
+button:hover{filter:brightness(1.07)}button:active{transform:translateY(1px)}
+button:focus-visible{outline:3px solid var(--pinkink);outline-offset:2px}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button.pink{background:var(--pink);color:var(--pinkink)}
+button[disabled]{opacity:.45;cursor:default}
+.top{background:var(--em);color:#fff;padding-block:14px;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;justify-content:space-between}
+.top h1{font-size:clamp(28px,4vw,44px)}
+.reg{font-size:14px;opacity:.92}
+.net{font-size:13px;background:rgba(0,0,0,.18);padding:4px 10px;border-radius:99px;white-space:nowrap}
+.net.off{background:#b0244f}
+.wrap{padding-block:20px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+/* phone */
+.phone{max-width:480px;margin:0 auto}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px}
+.card+.card{margin-top:14px}
+.card h2{font-size:28px;margin-bottom:10px}
+.muted{color:var(--mute)}
+.band{position:relative;border-radius:20px;background:var(--pink);color:var(--pinkink);padding:18px 20px 18px 64px;margin-bottom:14px;overflow:hidden}
+.band::after{content:"";position:absolute;inset:0 auto 0 0;width:46px;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,currentColor 4px 7px,transparent 7px 9px,currentColor 9px 10px,transparent 10px 13px);opacity:.75}
+.band .no{font-size:14px}
+.band .nm{font-family:"Secular One",Rubik,sans-serif;font-size:32px;line-height:1.1}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-inline-end:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>button{flex:1 1 140px}
+.colorbtn{min-height:88px;font-size:20px;color:#fff}
+.big{font-family:"Secular One",Rubik,sans-serif;font-size:clamp(84px,30vw,150px);line-height:1;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0}
+.big.urgent{color:var(--pinkink)}
+.lab{text-align:center;font-size:20px;font-weight:700}
+.num{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;align-items:center;margin:14px 0}
+.num input{font:700 44px/1 Rubik,sans-serif;text-align:center;width:100%;padding:10px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+.num button{font-size:30px;padding:0}
+.ok{font-size:44px;text-align:center}
+.reveal{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.reveal h2{color:var(--bg)}
+.consent p{margin:0 0 10px}
+.small{font-size:13px}
+/* host */
+.host{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:24px;align-items:start}
+.side .card{padding:18px}
+.qr{background:#fff;padding:10px;border-radius:14px;width:max-content;margin:6px auto 10px}
+.qr img,.qr canvas{display:block;width:200px;height:200px}
+.link{font-size:13px;overflow-wrap:anywhere;text-align:center;color:var(--mute)}
+.counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+.counts div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.counts b{display:block;font:24px/1.1 "Secular One",Rubik,sans-serif}
+.counts span{font-size:13px;color:var(--mute)}
+.steps{display:grid;gap:8px}
+.steps button{text-align:start;display:flex;justify-content:space-between;gap:10px;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.steps button.on{background:var(--em);color:#fff;border-color:var(--em)}
+.steps button.rev{background:var(--pink);color:var(--pinkink);border-color:var(--pink)}
+.steps button.rev.on{background:var(--pinkink);color:#fff;border-color:var(--pinkink)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,300px);gap:20px;align-items:stretch}
+.clock{border-radius:22px;background:var(--card);border:2px solid var(--line);padding:12px 20px;display:flex;flex-direction:column;justify-content:center;min-height:150px}
+.clock .big{font-size:clamp(72px,8vw,150px)}
+.clock .lab{font-size:24px}
+.board{border-radius:22px;border:2px solid var(--line);padding:16px}
+.board h2{font-size:22px;margin-bottom:8px}
+.board ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.board li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px}
+.board li b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{position:relative;min-height:400px;margin-top:20px;border:2px solid var(--line);border-radius:22px;background:var(--bg)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;direction:ltr}
+.banner{margin-top:20px;border-radius:22px;background:var(--ink);color:var(--bg);padding:22px 26px}
+.banner h2{font-size:clamp(34px,4.4vw,60px)}
+.banner p{font-size:22px;margin:8px 0 0}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:Rubik,sans-serif}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tools button{min-height:40px;font-size:14px;flex:1 1 auto}
+@media(max-width:900px){.host{grid-template-columns:minmax(0,1fr)}.stage{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>StudentStrong</h1>
+    <div class="reg">ניסוי בלמידה אוראלית־מוטורית · מס' רישום SS-2027-0107</div>
+  </div>
+  <div id="net" class="net off">מתחבר…</div>
+</header>
+<main class="wrap" id="app"><div class="phone"><div class="card"><h2>טוען…</h2></div></div></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
+<script>
+{
+/* ===== הגדרות שאפשר לשנות ===== */
+const COLORS=[{id:'a',name:'ירוקה',hex:'#00a86b'},{id:'b',name:'ורודה',hex:'#ff4f86'}];
+const DUR={t1:30,prac:120,t2:30};
+const NAMES=['טרגוס עליז','יונק מקצועי','צ׳יריוס הגדול','בקבוק אופטימי','קשית זריזה','ואגוס נרגש','פטמה איטית','בולע סדרתי','אוזן קשבת','נוירון ער','סינפסה חמודה','פלסטיק פנטסטי','גרעין בסיס','שאיבה עוצמתית','קשית קסומה','מוצץ מתוחכם','דגנון גיבור','לולאה סגורה','אצטילכולין שמח','לחי מנופחת','מדבקה מסתורית','שפתיים אמיצות','הפלא מהפגייה','סף תחושה','חומר לבן','נבדק אגדי','מיאלין מבריק','גירוי מדומה','שואב אבק','ינקן על'];
+const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
+/* ============================== */
+
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Array.from({length:n},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');
+const P=new URLSearchParams(location.search);
+const isHost=P.get('host')==='1';
+let room=(P.get('room')||'').replace(/[^a-z0-9]/gi,'').slice(0,12).toLowerCase();
+let bi=Math.min(Math.max(parseInt(P.get('b')||'0',10)||0,0),BROKERS.length-1);
+if(isHost&&!room){room=rnd(5);syncUrl()}
+function syncUrl(){history.replaceState(null,'','?host=1&room='+room+(bi?'&b='+bi:''))}
+const studentUrl=()=>location.origin+location.pathname+'?room='+room+(bi?'&b='+bi:'');
+const BASE=()=> 'studentstrong-v1/'+room;
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const colorOf=id=>COLORS.find(c=>c.id===id);
+const mmss=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const clampN=v=>{const n=parseInt(v,10);return Number.isFinite(n)&&n>=0&&n<=300?n:null};
+
+let client=null,online=false;
+const net=$('#net');
+function setNet(){net.textContent=online?'מחובר · חדר '+room:'מתחבר…';net.classList.toggle('off',!online)}
+
+function connect(){
+  if(!window.mqtt){net.textContent='אין חיבור לאינטרנט';return}
+  let ok=false;
+  client=mqtt.connect(BROKERS[bi],{clientId:'ss'+rnd(10),keepalive:30,reconnectPeriod:3000,connectTimeout:8000,clean:true});
+  const guard=setTimeout(()=>{if(!ok&&isHost&&BROKERS.length>1){client.end(true);bi=(bi+1)%BROKERS.length;syncUrl();connect();renderHost()}},10000);
+  client.on('connect',()=>{ok=true;clearTimeout(guard);online=true;setNet();
+    if(isHost){client.subscribe(BASE()+'/s/+',{qos:1});pubState()}
+    else{client.subscribe(BASE()+'/state',{qos:1});if(me.consent!==null)pubMe()}});
+  client.on('close',()=>{online=false;setNet()});
+  client.on('offline',()=>{online=false;setNet()});
+  client.on('message',onMsg);
+}
+function pub(topic,obj){if(client&&online)client.publish(topic,obj===null?'':JSON.stringify(obj),{qos:1,retain:true})}
+
+/* ---------- shared state ---------- */
+let hs=store.get('ss_host_'+room)||{step:'lobby',startedAt:0,dur:0};
+let st={step:'lobby'};let endsAt=0;
+const subjects={};
+
+function onMsg(topic,buf,packet){
+  const txt=buf.toString();
+  if(isHost){
+    const id=topic.split('/').pop();
+    if(!txt){delete subjects[id];return renderHost()}
+    let d;try{d=JSON.parse(txt)}catch(e){return}
+    subjects[id]={name:String(d.name||'נבדק').slice(0,40),no:String(d.no||'').slice(0,3),consent:d.consent===true,color:colorOf(d.color)?d.color:null,before:clampN(d.before),after:clampN(d.after)};
+    renderHost();
+  }else{
+    let d;try{d=JSON.parse(txt)}catch(e){return}
+    if(!d||typeof d.step!=='string')return;
+    st=d;
+    if(d.dur){endsAt=packet&&packet.retain?d.startedAt+d.dur*1000:Date.now()+Math.max(0,d.dur*1000-(d.sentAt-d.startedAt))}else endsAt=0;
+    renderPhone();
+  }
+}
+
+/* ================= HOST ================= */
+const STEPS=[
+  {k:'lobby',t:'הרשמה',sub:'סורקים QR'},
+  {k:'t1',t:'מבחן לפני',sub:DUR.t1+' שניות'},
+  {k:'prac',t:'תרגול',sub:mmss(DUR.prac)+' דק׳'},
+  {k:'t2',t:'מבחן אחרי',sub:DUR.t2+' שניות'},
+  {k:'reveal',t:'הגילוי',sub:'הפאנץ׳'}];
+let resetArm=false;
+function setStep(k){
+  hs={step:k,startedAt:Date.now(),dur:DUR[k]||0};
+  store.set('ss_host_'+room,hs);pubState();renderHost();
+}
+function pubState(){pub(BASE()+'/state',{...hs,sentAt:Date.now()})}
+function hostLeft(){return hs.dur?(hs.startedAt+hs.dur*1000-Date.now())/1000:0}
+
+function renderHost(){
+  const list=Object.values(subjects).filter(s=>s.consent);
+  const nB=list.filter(s=>s.before!==null).length,nA=list.filter(s=>s.after!==null).length;
+  app.innerHTML=`<div class="host">
+  <aside class="side">
+    <div class="card">
+      <h2 style="font-size:22px">הצטרפות לניסוי</h2>
+      <div class="qr" id="qr"></div>
+      <div class="link">${esc(studentUrl())}</div>
+    </div>
+    <div class="card"><div class="counts">
+      <div><b>${list.length}</b><span>הסכימו</span></div>
+      <div><b>${Object.keys(subjects).length}</b><span>נכנסו</span></div>
+      <div><b>${nB}</b><span>מסרו "לפני"</span></div>
+      <div><b>${nA}</b><span>מסרו "אחרי"</span></div>
+    </div></div>
+    <div class="card">
+      <div class="steps">${STEPS.map(s=>`<button data-step="${s.k}" class="${s.k==='reveal'?'rev ':''}${hs.step===s.k?'on':''}"><span>${s.t}</span><span class="small">${s.sub}</span></button>`).join('')}</div>
+      <div class="tools">
+        <button class="ghost" id="restart">הפעל שוב שלב</button>
+        <button class="ghost" id="newroom">${resetArm?'לחצי שוב לאישור':'ניסוי חדש'}</button>
+      </div>
+    </div>
+  </aside>
+  <section>
+    <div class="stage">
+      <div class="clock"><div class="lab" id="clab"></div><div class="big" id="clk"></div></div>
+      <div class="board"><h2>השיפור הגדול בכיתה</h2><ol id="lead"></ol></div>
+    </div>
+    <div class="fig" id="fig"></div>
+    ${hs.step==='reveal'?`<div class="banner"><h2>כל המדבקות היו מדומות!</h2><p>שתי הקבוצות השתפרו. אז מה גרם לשיפור?</p></div>`:''}
+  </section></div>`;
+  const q=$('#qr');if(window.QRCode){new QRCode(q,{text:studentUrl(),width:200,height:200,correctLevel:QRCode.CorrectLevel.M})}else q.textContent='QR לא נטען';
+  app.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>setStep(b.dataset.step));
+  $('#restart').onclick=()=>setStep(hs.step);
+  $('#newroom').onclick=()=>{if(!resetArm){resetArm=true;renderHost();setTimeout(()=>{resetArm=false;renderHost()},4000);return}
+    resetArm=false;if(client)client.end(true);for(const k in subjects)delete subjects[k];room=rnd(5);hs={step:'lobby',startedAt:0,dur:0};syncUrl();online=false;setNet();connect();renderHost()};
+  renderLead(list);tickHost();
+  const fig=$('#fig');const draw=()=>drawChart(fig,list);draw();
+  if(window.__ro)window.__ro.disconnect();window.__ro=new ResizeObserver(draw);window.__ro.observe(fig);
+}
+function renderLead(list){
+  const rows=list.filter(s=>s.before!==null&&s.after!==null).map(s=>({...s,d:s.after-s.before})).sort((a,b)=>b.d-a.d).slice(0,6);
+  $('#lead').innerHTML=rows.length?rows.map((s,i)=>{const c=colorOf(s.color);return `<li><span class="dot" style="background:${c?c.hex:'#999'}"></span><span>${esc(s.name)} <span class="muted small">(${esc(s.no)})</span></span><b dir="ltr">${s.d>0?'+':''}${s.d}</b></li>`}).join(''):'<li class="muted">יופיע אחרי מבחן "אחרי"</li>';
+}
+function tickHost(){
+  const lab=$('#clab'),clk=$('#clk');if(!lab)return;
+  const L=hostLeft(),s=hs.step;
+  const names={lobby:'מחכים לנבדקים',t1:'מבחן לפני: מעבירים דגנים!',prac:'תרגול חופשי',t2:'מבחן אחרי: מעבירים דגנים!',reveal:'תוצאות הניסוי'};
+  if(hs.dur&&L>0){lab.textContent=names[s];clk.textContent=mmss(L);clk.classList.toggle('urgent',L<=5)}
+  else{lab.textContent=s==='t1'||s==='t2'?'נגמר הזמן! מקלידים תוצאה':s==='prac'?'נגמר התרגול':names[s];clk.textContent=s==='lobby'?String(Object.values(subjects).filter(x=>x.consent).length):s==='reveal'?'?':'0:00';clk.classList.remove('urgent')}
+}
+
+function drawChart(el,list){
+  const W=el.clientWidth,H=el.clientHeight;if(!W)return;
+  const ink=getComputedStyle(document.body).color;
+  const vals=list.flatMap(s=>[s.before,s.after]).filter(v=>v!==null);
+  if(!vals.length){el.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="20" fill="${ink}" opacity=".7">הגרף יתמלא כשהנבדקים יקלידו תוצאות</text></svg>`;return}
+  let top=Math.max(5,...vals);top=Math.ceil(top*1.15/5)*5;
+  const pad={t:64,b:54,l:44,r:24},gw=(W-pad.l-pad.r)/COLORS.length;
+  const y=v=>pad.t+(H-pad.t-pad.b)*(1-v/top);
+  let g='';
+  for(let i=0;i<=4;i++){const v=Math.round(top*i/4),yy=y(v);g+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${yy}" y2="${yy}" stroke="${ink}" opacity=".12"/><text x="${pad.l-8}" y="${yy+5}" text-anchor="end" font-size="14" fill="${ink}" opacity=".7">${v}</text>`}
+  COLORS.forEach((c,i)=>{
+    const x0=pad.l+gw*i+gw*.22,x1=pad.l+gw*i+gw*.78;
+    const grp=list.filter(s=>s.color===c.id);
+    const both=grp.filter(s=>s.before!==null&&s.after!==null);
+    const mean=a=>a.length?a.reduce((p,q)=>p+q,0)/a.length:null;
+    const mb=mean(grp.map(s=>s.before).filter(v=>v!==null)),ma=mean(grp.map(s=>s.after).filter(v=>v!==null));
+    g+=`<text x="${(x0+x1)/2}" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="${c.hex}">${hs.step==='reveal'?'מדבקה '+c.name+' (מדומה)':'מדבקה '+c.name} · ${grp.length}</text>`;
+    g+=`<text x="${x0}" y="${H-pad.b+30}" text-anchor="middle" font-size="16" fill="${ink}">לפני</text><text x="${x1}" y="${H-pad.b+30}" text-anchor="middle" font-size="16" fill="${ink}">אחרי</text>`;
+    g+=`<line x1="${x0}" x2="${x0}" y1="${pad.t-6}" y2="${H-pad.b}" stroke="${ink}" opacity=".2"/><line x1="${x1}" x2="${x1}" y1="${pad.t-6}" y2="${H-pad.b}" stroke="${ink}" opacity=".2"/>`;
+    both.forEach(s=>{g+=`<line x1="${x0}" y1="${y(s.before)}" x2="${x1}" y2="${y(s.after)}" stroke="${c.hex}" stroke-width="2" opacity=".35"/>`});
+    grp.forEach(s=>{if(s.before!==null)g+=`<circle cx="${x0}" cy="${y(s.before)}" r="4" fill="${c.hex}" opacity=".55"/>`;if(s.after!==null)g+=`<circle cx="${x1}" cy="${y(s.after)}" r="4" fill="${c.hex}" opacity=".55"/>`});
+    if(mb!==null)g+=`<circle cx="${x0}" cy="${y(mb)}" r="9" fill="${c.hex}"/><text x="${x0-14}" y="${y(mb)+6}" text-anchor="end" font-size="18" font-weight="700" fill="${ink}">${mb.toFixed(1)}</text>`;
+    if(ma!==null)g+=`<circle cx="${x1}" cy="${y(ma)}" r="9" fill="${c.hex}"/><text x="${x1+14}" y="${y(ma)+6}" text-anchor="start" font-size="18" font-weight="700" fill="${ink}">${ma.toFixed(1)}</text>`;
+    if(mb!==null&&ma!==null){const d=ma-mb;g+=`<line x1="${x0}" y1="${y(mb)}" x2="${x1}" y2="${y(ma)}" stroke="${c.hex}" stroke-width="6" stroke-linecap="round"/><text x="${(x0+x1)/2}" y="54" text-anchor="middle" font-size="16" fill="${ink}">שינוי ממוצע \u2066${d>=0?'+':''}${d.toFixed(1)}\u2069</text>`}
+  });
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="תוצאות לפני ואחרי לפי צבע מדבקה">${g}</svg>`;
+}
+
+/* ================= PHONE ================= */
+const KEY='ss_me_'+room;
+function newName(){return {name:NAMES[Math.floor(Math.random()*NAMES.length)],no:String(Math.floor(Math.random()*90)+10)}}
+let me=store.get(KEY)||{id:rnd(10),consent:null,color:null,before:null,after:null,...newName()};
+let draft=null;
+function save(){store.set(KEY,me);pubMe()}
+function pubMe(){pub(BASE()+'/s/'+me.id,{name:me.name,no:me.no,consent:me.consent===true,color:me.color,before:me.before,after:me.after})}
+const left=()=>endsAt?(endsAt-Date.now())/1000:0;
+let lastView='';
+
+function band(){const c=colorOf(me.color);return `<div class="band"><div class="no">נבדק/ת ${esc(me.no)}${c?` · <span class="dot" style="background:${c.hex}"></span>מדבקה ${c.name}`:''}</div><div class="nm">${esc(me.name)}</div></div>`}
+function numScreen(field,title){
+  if(draft===null)draft=0;
+  return `${band()}<div class="card"><h2>${title}</h2><p class="muted">כמה דגנים העברת לכוס?</p>
+  <div class="num"><button class="pink" data-n="-1" aria-label="פחות">−</button><input id="n" type="number" inputmode="numeric" min="0" max="300" value="${draft}"><button class="pink" data-n="1" aria-label="יותר">+</button></div>
+  <button id="send" style="width:100%">שליחה</button></div>`;
+}
+function view(){
+  if(!room)return 'bad';
+  if(me.consent===null)return 'consent';
+  if(me.consent===false)return 'watch';
+  if(!me.color)return 'setup';
+  const s=st.step,run=st.dur&&left()>0;
+  if(s==='reveal')return 'reveal';
+  if(s==='t1')return run?'clock':me.before===null?'in1':'wait';
+  if(s==='prac')return me.before===null?'in1':run?'clock':'wait';
+  if(s==='t2')return run?'clock':me.after===null?'in2':'thanks';
+  return 'lobby';
+}
+function renderPhone(force){
+  const v=view();
+  if(v===lastView&&!force&&v!=='clock')return;
+  if(v!==lastView)draft=null;
+  lastView=v;let h='';
+  if(v==='bad')h=`<div class="card"><h2>הלינק לא שלם</h2><p>סרקו שוב את הקוד שעל המסך.</p></div>`;
+  if(v==='consent')h=`<div class="card consent"><h2>טופס הסכמה מדעת</h2>
+    <p>אני מסכים/ה להשתתף בניסוי StudentStrong בלמידה אוראלית־מוטורית.</p>
+    <p>ידוע לי שהמדבקה שקיבלתי עשויה להיות <b>פעילה</b> או <b>מדומה</b>, ושאיני יודע/ת איזו מהן.</p>
+    <p>ההשתתפות אנונימית: על המסך יופיע רק שם נבדק מוגרל. אפשר לפרוש בכל רגע, ולאכול את הצ׳יריוס.</p>
+    <div class="row" style="margin-top:14px"><button id="yes">אני מסכים/ה</button><button class="ghost" id="no">רק לצפות</button></div></div>`;
+  if(v==='watch')h=`<div class="card"><h2>את/ה במעמד צופה</h2><p class="muted">אפשר להצטרף בכל רגע.</p><button id="join" style="width:100%">בעצם אני רוצה להשתתף</button></div>`;
+  if(v==='setup')h=`${band()}<div class="card"><button class="ghost" id="reroll" style="width:100%">🎲 תגרילו לי שם אחר</button></div>
+    <div class="card"><h2>איזה צבע מדבקה קיבלת?</h2><p class="muted">הדביקו אותה על הטרגוס, הבליטה הקטנה שמול תעלת האוזן.</p>
+    <div class="row">${COLORS.map(c=>`<button class="colorbtn" data-c="${c.id}" style="background:${c.hex}">${c.name}</button>`).join('')}</div></div>`;
+  if(v==='lobby')h=`${band()}<div class="card"><h2>נרשמת לניסוי</h2><p class="muted">המדבקה על הטרגוס? הכינו קשית, קערת צ׳יריוס וכוס ריקה. מחכים להוראה מהמסך.</p></div>`;
+  if(v==='clock'){const lab={t1:'מבחן לפני: מעבירים דגנים!',prac:'תרגול חופשי',t2:'מבחן אחרי: מעבירים דגנים!'}[st.step]||'';
+    h=`${band()}<div class="card"><div class="lab">${lab}</div><div class="big" id="clk">${mmss(left())}</div><p class="muted" style="text-align:center;margin:0">אל תספרו עכשיו, תעבירו!</p></div>`}
+  if(v==='in1')h=numScreen('before','מבחן לפני');
+  if(v==='in2')h=numScreen('after','מבחן אחרי');
+  if(v==='wait')h=`${band()}<div class="card"><div class="ok">✓</div><h2 style="text-align:center">התוצאה נקלטה</h2><p class="muted" style="text-align:center">לפני: ${me.before}. מחכים לשלב הבא.</p></div>`;
+  if(v==='thanks')h=`${band()}<div class="card"><div class="ok">✓</div><h2 style="text-align:center">תודה, נבדק/ת ${esc(me.no)}!</h2><p class="muted" style="text-align:center">לפני ${me.before ?? '–'} · אחרי ${me.after ?? '–'}. הסתכלו על המסך.</p></div>`;
+  if(v==='reveal'){const d=me.before!==null&&me.after!==null?me.after-me.before:null;
+    h=`${band()}<div class="card reveal"><h2>כל המדבקות היו מדומות!</h2><p>${d===null?'':d>0?`השתפרת ב־${d} דגנים, בלי שום גירוי.`:d===0?'נשארת יציב/ה, בלי שום גירוי.':'הירידה הזו? כנראה עייפות. גם זה מידע!'}</p><p>אז מה גרם לשיפור?</p></div>`}
+  app.innerHTML=`<div class="phone">${h}</div>`;
+  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+  on('yes',()=>{me.consent=true;save();renderPhone(true)});
+  on('no',()=>{me.consent=false;save();renderPhone(true)});
+  on('join',()=>{me.consent=true;save();renderPhone(true)});
+  on('reroll',()=>{Object.assign(me,newName());save();renderPhone(true)});
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{me.color=b.dataset.c;save();renderPhone(true)});
+  const inp=$('#n');
+  if(inp){inp.oninput=()=>{draft=clampN(inp.value)??0};
+    app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{draft=Math.max(0,Math.min(300,(clampN(inp.value)??0)+Number(b.dataset.n)));inp.value=draft});
+    on('send',()=>{const n=clampN(inp.value);if(n===null){inp.focus();return}if(v==='in1')me.before=n;else me.after=n;save();renderPhone(true)})}
+}
+function tickPhone(){
+  const v=view();
+  if(v!==lastView)return renderPhone();
+  if(v==='clock'){const c=$('#clk'),L=left();if(c){c.textContent=mmss(L);c.classList.toggle('urgent',L<=5)}}
+}
+
+/* ---------- start ---------- */
+setNet();
+if(isHost){renderHost();setInterval(tickHost,200)}else{renderPhone(true);setInterval(tickPhone,250)}
+if(room)connect();
+}
+</script>
+</body>
+</html>
